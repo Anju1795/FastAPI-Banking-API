@@ -1,3 +1,7 @@
+ in powershell
+ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+ conda init powershell
+
 python --version                                                                         
 
 Python 3.12.3

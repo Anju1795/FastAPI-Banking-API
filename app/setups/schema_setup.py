@@ -3,13 +3,19 @@ from pydantic import BaseModel
 from datetime import datetime
 
  
+class CustomerCreate(BaseModel):
+    name: str
 
+class CustomerResponse(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        orm_mode = True
 # Input for creating account
 
 class AccountCreate(BaseModel):
-
     customer_id: int
-
     initial_deposit: float
 
  
@@ -62,4 +68,13 @@ class TransferResponse(BaseModel):
 
     class Config:
 
+        orm_mode = True
+
+class AccountWithCustomerResponse(BaseModel):
+    id: int
+    customer_id: int
+    customer_name: str
+    balance: float
+
+    class Config:
         orm_mode = True

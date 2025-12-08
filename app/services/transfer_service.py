@@ -56,10 +56,10 @@ def create_transfer(db: Session, from_account_id: int, to_account_id: int, amoun
 
 def get_transfers(db: Session, account_id: int):
 
-    return db.query(models.Transfer).filter(
+    return db.query(model_setup.Transfer).filter(
 
-        (models.Transfer.from_account_id == account_id) |
+        (model_setup.Transfer.from_account_id == account_id) |
 
-        (models.Transfer.to_account_id == account_id)
+        (model_setup.Transfer.to_account_id == account_id)
 
     ).all()
