@@ -1,3 +1,8 @@
+python --version                                                                         
+
+Python 3.12.3
+Pydantic + FastAPI + SQLAlchemy work fine with Python 3.11 or 3.12.
+But DO NOT use Python 3.13 because many packages (like pydantic-core) don’t support it yet.
 Step 1: Create venv
 python -m venv .venv
 
