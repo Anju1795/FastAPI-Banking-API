@@ -1,9 +1,11 @@
-Create the environment:
+Step 1: Create venv
+python -m venv .venv
 
-conda env create --prefix ./fastapi-env --file environment.yml --verbose
+Step 2: Activate
+.venv\Scripts\Activate.ps1
 
- 
+Step 3: Upgrade pip
+pip install --upgrade pip
 
-Activate the environemnt:
-
-conda activate fastapi-env
+Step 4: Install requirements
+pip install -r requirements.txt
