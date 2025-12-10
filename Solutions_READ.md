@@ -18,3 +18,13 @@ pip install --upgrade pip
 
 Step 4: Install requirements
 pip install -r requirements.txt
+
+
+deactivate
+Remove-Item -Recurse -Force .venv
+
+py -3.12 -m venv .venv
+.\.venv\Scripts\activate
+python --version
+pip install --upgrade pip
+pip install -r requirements.txt

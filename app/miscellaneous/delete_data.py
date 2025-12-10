@@ -1,19 +1,52 @@
+"""
+Utility script to clear all data from the database tables.
+
+This script:
+- Connects to the database using SQLAlchemy
+- Deletes rows from: transactions → accounts → customers
+- Commits changes and closes the session
+
+Usage:
+    python clear_db.py
+"""
+
 import sys
 from pathlib import Path
-sys.path.append(str(Path(__file__).parent.parent.parent))
 from sqlalchemy import text
-from app.setups.db_setup import engine
 from sqlalchemy.orm import sessionmaker
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
+from app.setups.db_setup import engine
+
+# Create session
 SessionLocal = sessionmaker(bind=engine)
 session = SessionLocal()
 
-# Delete all data from tables
-session.execute(text("DELETE FROM transfers"))
-session.execute(text("DELETE FROM accounts"))
-session.execute(text("DELETE FROM customers"))
+def clear_database() -> None:
+    """
+    Delete all rows from customers, accounts, and transactions tables.
+    Important:
+        - Deletion order matters due to foreign keys.
+        - Transactions → Accounts → Customers.
+    Raises:
+        Exception: If database cleanup fails.
+    """
+    try:
+        session.execute(text("DELETE FROM transactions"))
+        session.execute(text("DELETE FROM accounts"))
+        session.execute(text("DELETE FROM customers"))
+        session.commit()
+        print("All data cleared!")
 
-session.commit()
-session.close()
+    except Exception as e:
+        session.rollback()
+        print(f"Error while clearing data: {e}")
+        raise
+    finally:
+        session.close()
 
-print("All data cleared!")
+if __name__ == "__main__":
+    clear_database()
