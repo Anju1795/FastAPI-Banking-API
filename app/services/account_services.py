@@ -70,9 +70,16 @@ def get_accounts_by_customer(db: Session, customer_id: int) -> List[model_setup.
     Returns:
         List[model_setup.Account]: List of account objects belonging to the customer.
     """
-    return db.query(model_setup.Account).filter(
+    customer = db.query(model_setup.Customer).filter(
+        model_setup.Customer.id == customer_id
+    ).first()
+
+    if not customer:
+        raise ValueError("Customer not found.")
+    accounts =  db.query(model_setup.Account).filter(
         model_setup.Account.customer_id == customer_id
     ).all()
+    return accounts
 
 def get_balance(db: Session, account_id: int) -> Optional[float]:
     """
@@ -84,4 +91,6 @@ def get_balance(db: Session, account_id: int) -> Optional[float]:
         Optional[float]: Balance amount if account exists, else None.
     """
     account = get_account(db, account_id)
-    return account.balance if account else None
+    if not account:
+        raise ValueError("Account not found")
+    return account.balance

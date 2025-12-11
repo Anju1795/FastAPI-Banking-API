@@ -36,6 +36,8 @@ def create_transfer(
         raise ValueError("Account not found")
     if from_account.account_type.lower() == "fixed":
         raise ValueError("Cannot transfer from a fixed deposit account.")
+    if to_account.account_type.lower() == "fixed":
+        raise ValueError("Cannot transfer to a fixed deposit account.")
     if from_account.balance < amount:
         raise ValueError("Insufficient balance.")
 
@@ -78,7 +80,13 @@ def get_transactions(db: Session, account_id: int) -> list[model_setup.Transacti
         account_id (int): ID of the account.
     Returns:
         List[Transactions]: List of transactions for the account.
+    Raises:
+        ValueError: If account does not exist.
     """
+    account = db.query(model_setup.Account).filter(model_setup.Account.id == account_id).first()
+    if not account:
+        raise ValueError("Account not found")
+
     return db.query(model_setup.Transactions).filter(
         model_setup.Transactions.account_id == account_id
     ).all()

@@ -64,6 +64,10 @@ def approve_loan(db: Session, loan_id: int) -> model_setup.Loans:
         loan.status = "REJECTED"
         db.commit()
         raise ValueError("Existing loan amount exceeds the limit.")
+    if loan.amount > 1000000:
+        loan.status = "REJECTED"
+        db.commit()
+        raise ValueError("Maximum available loan amount is 1000000.")
     # Approve loan
     customer.existing_loan_amount += loan.amount
     loan.status = "APPROVED"
@@ -85,6 +89,9 @@ def update_loan(db: Session, loan_id: int, repay_amount: float) -> model_setup.L
     """
     loan = db.query(model_setup.Loans).filter(
         model_setup.Loans.id == loan_id).first()
+    customer = db.query(model_setup.Customer).filter(
+        model_setup.Customer.id == loan.customer_id
+    ).first()
     if not loan:
         raise ValueError("Loan not found")
     if loan.status != "APPROVED":
@@ -95,6 +102,7 @@ def update_loan(db: Session, loan_id: int, repay_amount: float) -> model_setup.L
         raise ValueError("Repayment exceeds outstanding loan amount.")
     # Deduct repayment
     loan.amount_pending -= repay_amount
+    customer.existing_loan_amount -= loan.amount
     # Close loan if fully repaid
     if loan.amount_pending == 0:
         loan.status = "CLOSED"

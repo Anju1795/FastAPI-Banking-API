@@ -60,7 +60,10 @@ def create_customer(
     Returns:
         CustomerResponse: Created customer with ID and details.
     """
-    return customer_services.create_customer(db=db, customer_data=customer)
+    try:
+        return customer_services.create_customer(db=db, customer_data=customer)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.get(
     "/",

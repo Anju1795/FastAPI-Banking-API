@@ -18,8 +18,15 @@ def create_customer(
         model_setup.Customer: The newly created Customer object with ID.
     Raises:
         ValueError: Can be raised by SQLAlchemy if constraints are violated,
-            e.g., if the customer name is unique and already exists.
     """
+    existing = db.query(model_setup.Customer).filter(
+        model_setup.Customer.name == customer_data.name,
+        model_setup.Customer.address == customer_data.address
+    ).first()
+
+    if existing:
+        raise ValueError("Customer with this name and address already exists")
+
     # Initialize a new Customer object
     new_customer = model_setup.Customer(
         name=customer_data.name,

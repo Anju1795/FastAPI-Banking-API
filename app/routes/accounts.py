@@ -57,7 +57,7 @@ def create_account( account: schema_setup.AccountCreate,
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.get("/statement", response_model=List[schema_setup.TransactionResponse])
+@router.get("/{account_id}/statement", response_model=List[schema_setup.TransactionResponse])
 def account_statement( account_id: int,
     from_date: Optional[date] = Query(None, description="Start date for transactions"),
     to_date: Optional[date] = Query(None, description="End date for transactions"),
@@ -82,7 +82,7 @@ def account_statement( account_id: int,
         query = query.filter(model_setup.Transactions.timestamp <= to_datetime)
     return query.order_by(model_setup.Transactions.timestamp.desc()).all()
 
-@router.get("/customer", dependencies=[Depends(protected_route)], response_model=List[schema_setup.AccountWithCustomerResponse])
+@router.get("/customer/{customer_id}/", dependencies=[Depends(protected_route)], response_model=List[schema_setup.AccountWithCustomerResponse])
 def get_accounts_by_customer( customer_id: int, db: Session = Depends(get_db) ) -> List[Dict]:
     """
     Retrieve all accounts for a given customer.
@@ -94,14 +94,15 @@ def get_accounts_by_customer( customer_id: int, db: Session = Depends(get_db) ) 
     Raises:
         HTTPException: 404 if no accounts exist for the customer.
     """
-    accounts = account_services.get_accounts_by_customer(db, customer_id)
-    if not accounts:
-        raise HTTPException(status_code=404, detail="No accounts found for this customer")
-    return [{
+    try:
+        accounts = account_services.get_accounts_by_customer(db, customer_id)
+        return [{
             "id": acc.id, "customer_id": acc.customer_id, "customer_name": acc.owner.name, 
             "account_type": acc.account_type, "balance": acc.balance } for acc in accounts]
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@router.get("/balance", dependencies=[Depends(protected_route)])
+@router.get("/{account_id}/balance", dependencies=[Depends(protected_route)])
 def get_balance( account_id: int, db: Session = Depends(get_db) ) -> Dict[str, float]:
     """
     Retrieve the balance for a specific account.
@@ -113,12 +114,13 @@ def get_balance( account_id: int, db: Session = Depends(get_db) ) -> Dict[str, f
     Raises:
         HTTPException: 404 if account not found.
     """
-    balance = account_services.get_balance(db, account_id)
-    if balance is None:
-        raise HTTPException(status_code=404, detail="Account not found")
-    return {"balance": balance}
+    try:
+        balance = account_services.get_balance(db, account_id)
+        return {"balance": balance}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-@router.get("/transactions", dependencies=[Depends(protected_route)], response_model=List[schema_setup.TransactionResponse])
+@router.get("/{account_id}/transactions", dependencies=[Depends(protected_route)], response_model=List[schema_setup.TransactionResponse])
 def get_transfer_history( account_id: int, db: Session = Depends(get_db) ) -> List[model_setup.Transactions]:
     """
     Get all transactions for a given account.
@@ -128,4 +130,7 @@ def get_transfer_history( account_id: int, db: Session = Depends(get_db) ) -> Li
     Returns:
         List[Transactions]: List of transactions for the account.
     """
-    return transfer_services.get_transactions(db, account_id)
+    try:
+        return transfer_services.get_transactions(db, account_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

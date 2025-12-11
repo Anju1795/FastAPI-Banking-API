@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from app.setups import model_setup
 from datetime import datetime
+from sqlalchemy import desc
 
 def create_deposit(db: Session, 
                    account_id: int, 
@@ -25,10 +26,8 @@ def create_deposit(db: Session,
         raise ValueError(
             "This is a fixed deposit account. Please choose a current or savings account."
         )
-
     # Update account balance
     account.balance += amount
-
     # Create transaction record
     deposit = model_setup.Transactions(
         account_id=account_id,
@@ -59,7 +58,6 @@ def create_withdraw(db: Session,
     """
     # Fetch account from database
     account = db.query(model_setup.Account).filter(model_setup.Account.id == account_id).first()
-
     if not account:
         raise ValueError("Account not found")
     elif account.account_type.lower().startswith('fixed'):
@@ -68,13 +66,26 @@ def create_withdraw(db: Session,
         )
     elif account.balance < amount:
         raise ValueError("Insufficient balance!")
-    elif account.account_type.lower().startswith('savings') and account.withdrawal_count >= 5:
-        raise ValueError("Withdrawal limit exceeded for today. Please try again tomorrow.")
-
+    elif account.account_type.lower().startswith('savings'):
+        # Get the latest withdrawal transaction
+        latest_withdraw = db.query(model_setup.Transactions)\
+                            .filter(
+                                model_setup.Transactions.account_id == account_id,
+                                model_setup.Transactions.transaction_type == 'WITHDRAW'
+                            )\
+                            .order_by(desc(model_setup.Transactions.timestamp))\
+                            .first()
+        today = datetime.now().date()
+        if latest_withdraw:
+            last_withdraw_date = latest_withdraw.timestamp.date()
+            if last_withdraw_date < today:
+                # It's a new day, reset the withdrawal count
+                account.withdrawal_count = 0
+        if account.withdrawal_count >= 5:
+            raise ValueError("Withdrawal limit exceeded for today. Please try again tomorrow.")
     # Update account balance and withdrawal count
     account.balance -= amount
     account.withdrawal_count += 1
-
     # Create transaction record
     withdraw = model_setup.Transactions(
         account_id=account_id,
@@ -83,7 +94,6 @@ def create_withdraw(db: Session,
         timestamp=datetime.now(),
         direction='DEBIT'
     )
-
     db.add(withdraw)
     db.commit()
     db.refresh(withdraw)

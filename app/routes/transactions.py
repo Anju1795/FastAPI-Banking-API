@@ -42,7 +42,7 @@ def get_db() -> Session:
 
 # Routes
 @router.post(
-    "/transfer",
+    "/{from_account_id}/transfer/{to_account_id}",
     dependencies=[Depends(protected_route)],
     response_model=schema_setup.TransferResponse
 )
@@ -68,7 +68,7 @@ def transfer( transfer: schema_setup.TransferCreate,
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     
 @router.post(
-    "/deposit",
+    "/{account_id}/deposit",
     dependencies=[Depends(protected_route)],
     response_model=schema_setup.DepositResponse
 )
@@ -93,7 +93,7 @@ def deposit( deposit: schema_setup.DepositCreate,
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 @router.post(
-    "/withdraw",
+    "/{account_id}/withdraw",
     dependencies=[Depends(protected_route)],
     response_model=schema_setup.WithdrawResponse
 )
