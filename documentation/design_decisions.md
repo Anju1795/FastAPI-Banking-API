@@ -8,7 +8,7 @@ This document explains the architectural and technical decisions made when build
 - **FastAPI** – High-performance API framework.
 - **Pydantic** – Data validation and serialization.
 - **SQLAlchemy ORM** – ORM for database interaction.
-- **Uvicorn**
+- **Uvicorn** - Easiest way to run applications.
 - **Pytest** – Unit testing.
 
 ## 2. Project Structure
@@ -94,7 +94,7 @@ I used **SQLAlchemy ORM** because:
 
 #  Testing Strategy
 
-I wrote **unit tests** for business logic only, because:
+I wrote **unit tests** for business logic:
 - Business rules are the highest priority to verify  
 
 I used:
@@ -103,22 +103,21 @@ I used:
 
 # Business Logic Rules
 
+### Test customer creation/ duplicate customer check
+### Test account creation for existing and non existing customer
+### Transfer to same account and fixed account restrictions
 ### Age-based restrictions
 - Under 18 : cannot open current or fixed accounts.
-
 ### Fixed Deposit restrictions
 - Cannot transfer, withdraw or deposit.
-
 ### Savings withdrawal limit
 - Max 5 withdrawals per day.
-
 ### Loan approval rules
 Loan rejected if:
 - Age < 18  
 - Monthly income below threshold  
 - Existing loan too high  
 - Loan amount too large  
-
 ###  Loan repayment
 - Can repay only approved loans  
 - Loan closes automatically when pending_amount hits 0  
@@ -128,4 +127,4 @@ I designed these rules for realism and clarity.
 # Authentication Decision
 
 Current system:
-- Username/password
+- OAuth2PasswordRequestForm: Username/password
