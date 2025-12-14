@@ -61,6 +61,10 @@ pip install -r requirements.txt
 
 4. Schema changes
 
-While adding new business logics, there was a need for schem updation and hence routers nd service logics.
+While adding new business logics, there was a need for schem updation and hence routers and service logics.
 
-The tables were needed to be recreated and repopulated with new data. A script delete_data.py was created for this functionality.
+Database ws recreated in such cases for eaasiness.
+```bash
+Remove-Item .\banking.db
+```
+The tables were needed to be recreated and repopulated with new data. A script delete_data.py was created for such testings.
