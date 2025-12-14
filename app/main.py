@@ -11,6 +11,10 @@ from app.miscellaneous.start_up import init_app
 
 # Import API routers
 from app.routes import authentication, accounts, transactions, customers, loans
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file= r'logs\bank_app.log')
 
 """
 This is the entry point for the Bank API FastAPI application. 
@@ -20,7 +24,7 @@ Responsibilities:
 - Include routers for authentication, customers, accounts, transactions, and loans.
 - Run startup routines.
 """
-
+logger.info('Initializing Banking API app.')
 # Database setup
 # Create all tables in the database
 Base.metadata.create_all(bind=engine)
@@ -49,3 +53,4 @@ app.include_router(loans.router)
 
 # Initialize the application with default data or settings
 init_app()
+logger.info('Banking API app initialized successfully.')

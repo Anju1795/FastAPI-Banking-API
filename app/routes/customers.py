@@ -5,6 +5,10 @@ from typing import List
 
 from app.setups import schema_setup, db_setup
 from app.services import customer_services 
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file=r'logs\bank_app.log')
 
 # ROUTER SETUP
 router = APIRouter(prefix="/customers", tags=["Customers"])
@@ -23,10 +27,12 @@ def protected_route(token: str = Depends(oauth2_scheme)) -> str:
         HTTPException: 401 Unauthorized if token is missing.
     """
     if not token:
+        logger.error("Unauthorized access attempt to customer endpoints")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Unauthorized"
         )
+    logger.info("Authorized access")  
     return token
 
 def get_db() -> Session:

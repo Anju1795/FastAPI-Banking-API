@@ -20,6 +20,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
 
 from app.setups.db_setup import engine
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file= r'logs\bank_app.log')
 
 # Create session
 SessionLocal = sessionmaker(bind=engine)
@@ -39,11 +43,11 @@ def clear_database() -> None:
         session.execute(text("DELETE FROM accounts"))
         session.execute(text("DELETE FROM customers"))
         session.commit()
-        print("All data cleared!")
+        logger.info("All data cleared!")
 
     except Exception as e:
         session.rollback()
-        print(f"Error while clearing data: {e}")
+        logger.error(f"Error while clearing data: {e}")
         raise
     finally:
         session.close()

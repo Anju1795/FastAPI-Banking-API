@@ -21,6 +21,10 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.setups.db_setup import Base, engine, SessionLocal  # noqa: E402
 from app.setups import model_setup  # noqa: E402
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file= r'logs\bank_app.log')
 
 # Predefined customer seed data
 customers_data = [
@@ -42,6 +46,7 @@ def seed_customers() -> None:
     # Ensure tables exist
     Base.metadata.create_all(bind=engine)
     db: Session = SessionLocal()
+    logger.info('Prepopulating customer data.')
     try:
         for cust in customers_data:
             # Check if customer already exists
@@ -59,10 +64,10 @@ def seed_customers() -> None:
             )
             db.add(customer)
         db.commit()
-        print("Customers pre-populated successfully.")
+        logger.info("Customers pre-populated successfully.")
     except Exception as exc:
         db.rollback()
-        print(f"Error inserting seed customers: {exc}")
+        logger.error(f"Error inserting seed customers: {exc}")
         raise
     finally:
         db.close()

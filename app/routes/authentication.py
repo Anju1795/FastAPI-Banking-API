@@ -4,6 +4,10 @@ from sqlalchemy.orm import Session
 from typing import Dict
 
 from app.setups import db_setup, model_setup
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file=r'logs\bank_app.log')
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -38,7 +42,7 @@ def login(
         HTTPException:
             - 400: If username doesn't exist or password is incorrect.
     """
-    # Retrieve user by username
+    logger.info("Login attempt | username=%s", form_data.username)
     user = (
         db.query(model_setup.User)
         .filter(model_setup.User.username == form_data.username)
@@ -46,6 +50,7 @@ def login(
     )
     # Validate credentials
     if not user or user.password != form_data.password:
+        logger.error("Login failed | username=%s", form_data.username)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid username or password"

@@ -6,6 +6,10 @@ from typing import Optional, List, Dict
 from app.setups import db_setup, schema_setup, model_setup
 import app.services.account_services as account_services
 import app.services.transfer_service as transfer_services
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file= r'logs\bank_app.log')
 
 # OAuth2 token scheme
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -21,7 +25,9 @@ def protected_route(token: str = Depends(oauth2_scheme)) -> str:
         HTTPException: 401 if token is missing or invalid.
     """
     if not token:
+        logger.error("Unauthorized access attempt without token.")
         raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized" )
+    logger.info("Authorised access")
     return token
 
 # Initialize router
@@ -52,8 +58,10 @@ def create_account( account: schema_setup.AccountCreate,
         HTTPException: 400 if business rules are violated (e.g., underage restrictions).
     """
     try:
-        return account_services.create_account( db=db, initial_deposit=account.initial_deposit,
+        logger.info("POST /accounts called | customer_id=%s, account_type=%s", account.customer_id, account.account_type)
+        acc = account_services.create_account( db=db, initial_deposit=account.initial_deposit,
             account_type=account.account_type, count=account.withdrawal_count, customer_id=account.customer_id )
+        return acc
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -72,15 +80,20 @@ def account_statement( account_id: int,
     Returns:
         List[Transactions]: List of transactions for the account.
     """
-    query = db.query(model_setup.Transactions).filter(
-        model_setup.Transactions.account_id == account_id)
-    if from_date:
-        from_datetime = datetime.combine(from_date, datetime.min.time())
-        query = query.filter(model_setup.Transactions.timestamp >= from_datetime) 
-    if to_date:
-        to_datetime = datetime.combine(to_date, datetime.max.time())
-        query = query.filter(model_setup.Transactions.timestamp <= to_datetime)
-    return query.order_by(model_setup.Transactions.timestamp.desc()).all()
+    logger.info("GET /accounts/%s/statement called | from_date=%s, to_date=%s", account_id, from_date, to_date)
+    try:
+        query = db.query(model_setup.Transactions).filter(
+            model_setup.Transactions.account_id == account_id)
+        if from_date:
+            from_datetime = datetime.combine(from_date, datetime.min.time())
+            query = query.filter(model_setup.Transactions.timestamp >= from_datetime) 
+        if to_date:
+            to_datetime = datetime.combine(to_date, datetime.max.time())
+            query = query.filter(model_setup.Transactions.timestamp <= to_datetime)
+        results = query.order_by(model_setup.Transactions.timestamp.desc()).all()
+        return results
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Internal Server Error")
 
 @router.get("/customer/{customer_id}/", dependencies=[Depends(protected_route)], response_model=List[schema_setup.AccountWithCustomerResponse])
 def get_accounts_by_customer( customer_id: int, db: Session = Depends(get_db) ) -> List[Dict]:
@@ -94,6 +107,7 @@ def get_accounts_by_customer( customer_id: int, db: Session = Depends(get_db) ) 
     Raises:
         HTTPException: 404 if no accounts exist for the customer.
     """
+    logger.info("GET /accounts/customer/%s called", customer_id)
     try:
         accounts = account_services.get_accounts_by_customer(db, customer_id)
         return [{
@@ -114,6 +128,7 @@ def get_balance( account_id: int, db: Session = Depends(get_db) ) -> Dict[str, f
     Raises:
         HTTPException: 404 if account not found.
     """
+    logger.info("GET /accounts/%s/balance called", account_id)
     try:
         balance = account_services.get_balance(db, account_id)
         return {"balance": balance}
@@ -130,6 +145,7 @@ def get_transfer_history( account_id: int, db: Session = Depends(get_db) ) -> Li
     Returns:
         List[Transactions]: List of transactions for the account.
     """
+    logger.info("GET /accounts/%s/transactions called", account_id)
     try:
         return transfer_services.get_transactions(db, account_id)
     except ValueError as e:

@@ -1,6 +1,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file= r'logs\bank_app.log')
 
 # Database configuration
 # SQLite database URL
@@ -44,6 +48,10 @@ def create_test_user() -> None:
             user = model_setup.User(username="admin", password="password123")
             db.add(user)
             db.commit()
+    except Exception as e:
+        logger.error('App startup failed.')
+        db.rollback()
+        raise
     finally:
         # close the session to prevent connection leaks
         db.close()

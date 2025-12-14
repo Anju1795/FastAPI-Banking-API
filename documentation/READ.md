@@ -64,8 +64,8 @@ Swagger UI → http://127.0.0.1:8000/docs
 
 - [API Reference](api_reference.md) – List of endpoints and request/response formats.
 - [Architecture & Design Decisions](design_decisions.md) – Design choices, models, and business logic explanation.
-- [Production Readiness](production_and_scaling.md) – Steps needed before deploying to production.
-- [Testing](testing_and_troubleshooting.md) – Unit tests and how to run them.
+- [Production Readiness](production_and_scaling.md) – Steps needed before deploying to production. And scalability considerations.
+- [Testing](testing_and_troubleshooting.md) – Unit tests and how to run them. Also contains documentation of troubleshooting errors.
 
 ## References
 

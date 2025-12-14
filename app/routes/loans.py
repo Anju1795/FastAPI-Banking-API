@@ -4,6 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.setups import db_setup, schema_setup
 from app.services import loan_services
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file=r'logs\bank_app.log')
 
 router = APIRouter(prefix="/loans", tags=["Loans"])
 
@@ -21,9 +25,11 @@ def protected_route(token: str = Depends(oauth2_scheme)) -> str:
         HTTPException: 401 Unauthorized if the token is missing or invalid.
     """
     if not token:
+        logger.error("Unauthorized access attempt to loan endpoints")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Unauthorized" )
+    logger.info("Authorized access")  
     return token
 
 def get_db() -> Session:
@@ -77,7 +83,8 @@ def list_loans(db: Session = Depends(get_db)) -> list[schema_setup.LoanResponse]
     Returns:
         List[LoanResponse]: List of all stored loans.
     """
-    return loan_services.get_loans(db)
+    loans = loan_services.get_loans(db)
+    return loans
 
 @router.post(
     "/{loan_id}/approve",

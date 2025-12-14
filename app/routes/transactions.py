@@ -5,6 +5,10 @@ from sqlalchemy.orm import Session
 from app.setups import db_setup, schema_setup
 import app.services.transfer_service as transfer_service
 import app.services.deposit_withdraw_service as deposit_withdraw_service
+from app.miscellaneous.logger_setup import setup_logger
+
+# Configure logger
+logger = setup_logger(__name__, log_file=r'logs\bank_app.log')
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
@@ -22,8 +26,9 @@ def protected_route(token: str = Depends(oauth2_scheme)) -> str:
         HTTPException: 401 if token is missing or invalid.
     """
     if not token:
-        raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Unauthorized" )
+        logger.error("Unauthorized access attempt to transactions endpoint")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
+    logger.info("Authorized access")
     return token
 
 def get_db() -> Session:
@@ -62,8 +67,7 @@ def transfer( transfer: schema_setup.TransferCreate,
             - Transfer rules are violated (e.g., same account)
     """
     try:
-        return transfer_service.create_transfer(
-            db, transfer.from_account_id, transfer.to_account_id, transfer.amount )
+        return transfer_service.create_transfer(db, transfer.from_account_id, transfer.to_account_id, transfer.amount)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     
@@ -87,8 +91,7 @@ def deposit( deposit: schema_setup.DepositCreate,
             - The account type is fixed deposit (not allowed for normal deposits)
     """
     try:
-        return deposit_withdraw_service.create_deposit(
-            db, deposit.account_id, deposit.amount )
+        return deposit_withdraw_service.create_deposit(db, deposit.account_id, deposit.amount)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -114,7 +117,6 @@ def withdraw( withdraw: schema_setup.WithdrawRequest,
             - Insufficient balance
     """
     try:
-        return deposit_withdraw_service.create_withdraw(
-            db, withdraw.account_id, withdraw.amount )
+        return deposit_withdraw_service.create_withdraw(db, withdraw.account_id, withdraw.amount)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
