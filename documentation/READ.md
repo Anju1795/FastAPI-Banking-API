@@ -60,14 +60,12 @@ Open your browser:
 
 Swagger UI → http://127.0.0.1:8000/docs
 
-ReDoc → http://127.0.0.1:8000/redoc
-
 ## Contents
 
 - [API Reference](api_reference.md) – List of endpoints and request/response formats.
 - [Architecture & Design Decisions](design_decisions.md) – Design choices, models, and business logic explanation.
 - [Production Readiness](production_and_scaling.md) – Steps needed before deploying to production.
-- [Testing](testing.md) – Unit tests and how to run them.
+- [Testing](testing_and_troubleshooting.md) – Unit tests and how to run them.
 
 ## References
 

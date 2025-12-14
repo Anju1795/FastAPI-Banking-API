@@ -12,30 +12,55 @@
 
 ```bash
 pytest -v
+```
 
 This uses an in-memory SQLite database for isolation and reliability.
 
 ### Troubleshooting Steps
 
-During development, you needed to recreate your environment.
-Here is the safe way to reset everything:
+During development, I faced few issues, which I would like to list here as a documentation.
 
-Deactivate
+1. - Python version mismatch
+
+Python 3.13 is NOT supported because Pydantic-core does not yet support it. So python 3.12 was installed.
+
+2. Issues with powershell 
+
+System powershell was blocking script execution which was addressed by running this once:
+```bash
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+3. The environment was needed to recreate because of addition of new dependencies.
+
+Deactivate the envirnment first:
+```bash
 deactivate
+```
 
 Delete the virtual environment
+```bash
 Remove-Item -Recurse -Force .venv
+```
 
-Recreate venv using a specific Python version
-
-(Useful if you have multiple Python versions installed)
-
+Recreate venv using a specific Python version. Useful because I had multiple Python versions installed
+```bash
 py -3.12 -m venv .venv
+```
 
 Activate the new environment
+```bash
 .\.venv\Scripts\activate
+```
 
-Reinstall everything
+Reinstall all dependencies.
+```bash
 python --version
 pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+4. Schema changes
+
+While adding new business logics, there was a need for schem updation and hence routers nd service logics.
+
+The tables were needed to be recreated and repopulated with new data. A script delete_data.py was created for this functionality.

@@ -1,6 +1,5 @@
 import pytest
 from sqlalchemy.orm import Session
-from datetime import datetime
 from app.services import deposit_withdraw_service
 from app.setups import model_setup
 

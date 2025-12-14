@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy.orm import Session
 from app.services import customer_services
-from app.setups import model_setup, schema_setup
+from app.setups import schema_setup
 
 def create_test_customer_data(
     name: str = "Test User",

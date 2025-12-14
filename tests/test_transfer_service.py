@@ -99,6 +99,7 @@ def test_transfer_to_fixed_account_raises(db: Session):
     with pytest.raises(ValueError) as exc:
         transfer_service.create_transfer(db, acc2.id, acc_fixed.id, 100)
     assert "cannot transfer to a fixed deposit account" in str(exc.value).lower()
+    
 def test_insufficient_balance_raises(db: Session):
     """
     Test transfer failure when the source account does not have enough balance.

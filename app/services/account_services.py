@@ -43,6 +43,9 @@ def create_account(
         withdrawal_count=count
     )
 
+    if account.balance <= 0:
+        raise ValueError("Minimum initial depoit is 10 for an account opening")
+    
     db.add(account)
     db.commit()
     db.refresh(account)

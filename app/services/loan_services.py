@@ -54,18 +54,22 @@ def approve_loan(db: Session, loan_id: int) -> model_setup.Loans:
     # Business rules
     if customer.age < 18:
         loan.status = "REJECTED"
+        loan.closed_at = datetime.now()
         db.commit()
         raise ValueError("Customer is under 18 years old.")
     if customer.monthly_income < 1000:
         loan.status = "REJECTED"
+        loan.closed_at = datetime.now()
         db.commit()
         raise ValueError("Minimum monthly income is less than 1000.")
     if customer.existing_loan_amount > 10000:
         loan.status = "REJECTED"
+        loan.closed_at = datetime.now()
         db.commit()
         raise ValueError("Existing loan amount exceeds the limit.")
     if loan.amount > 1000000:
         loan.status = "REJECTED"
+        loan.closed_at = datetime.now()
         db.commit()
         raise ValueError("Maximum available loan amount is 1000000.")
     # Approve loan
