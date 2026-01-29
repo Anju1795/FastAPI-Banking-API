@@ -112,9 +112,6 @@ def update_loan(db: Session, loan_id: int, repay_amount: float) -> model_setup.L
     try:
         loan = db.query(model_setup.Loans).filter(
             model_setup.Loans.id == loan_id).first()
-        customer = db.query(model_setup.Customer).filter(
-            model_setup.Customer.id == loan.customer_id
-        ).first()
         if not loan:
             logger.error("Loan repayment failed: Loan ID %s not found", loan_id)
             raise ValueError("Loan not found")
@@ -127,6 +124,9 @@ def update_loan(db: Session, loan_id: int, repay_amount: float) -> model_setup.L
         if repay_amount > loan.amount_pending:
             logger.error("Loan repayment failed: Repayment exceeds pending amount for loan ID %s", loan_id)
             raise ValueError("Repayment exceeds outstanding loan amount.")
+        customer = db.query(model_setup.Customer).filter(
+            model_setup.Customer.id == loan.customer_id
+        ).first()
         # Deduct repayment
         loan.amount_pending -= repay_amount
         customer.existing_loan_amount -= loan.amount

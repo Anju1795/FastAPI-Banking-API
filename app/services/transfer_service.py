@@ -32,12 +32,12 @@ def create_transfer(
             model_setup.Account.id == to_account_id
         ).first()
         # Validation checks
-        if from_account_id == to_account_id:
-            logger.error("Transfer failed: Same source and destination account | account_id=%s", from_account_id)
-            raise ValueError("Cannot transfer to the same account")
         if not from_account or not to_account:
             logger.error("Transfer failed: Account not found | from_account=%s, to_account=%s", from_account_id, to_account_id)
             raise ValueError("Account not found")
+        if from_account_id == to_account_id:
+            logger.error("Transfer failed: Same source and destination account | account_id=%s", from_account_id)
+            raise ValueError("Cannot transfer to the same account")
         if from_account.account_type.lower() == "fixed":
             logger.error("Transfer failed: Source account is fixed deposit | from_account=%s", from_account_id)
             raise ValueError("Cannot transfer from a fixed deposit account.")

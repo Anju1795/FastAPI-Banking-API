@@ -23,12 +23,8 @@ SessionLocal = sessionmaker(autocommit=False,
 # Base class for models
 Base = declarative_base()
 
-# Create tables
-# Import all models here
-
-
 # Create all tables
-# Tables will be created automatically
+# Import all models here. Tables will be created automatically
 Base.metadata.create_all(bind=engine)
 
 from app.setups import model_setup
