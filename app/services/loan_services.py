@@ -129,7 +129,7 @@ def update_loan(db: Session, loan_id: int, repay_amount: float) -> model_setup.L
         ).first()
         # Deduct repayment
         loan.amount_pending -= repay_amount
-        customer.existing_loan_amount -= loan.amount
+        customer.existing_loan_amount -= repay_amount
         # Close loan if fully repaid
         if loan.amount_pending == 0:
             loan.status = "CLOSED"
